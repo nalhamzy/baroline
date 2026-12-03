@@ -1,0 +1,13 @@
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f8,#0f1b20);--ink:light-dark(#10232a,#e6f0f2);--mute:light-dark(#4f6168,#9fb2b8);--link:light-dark(#0b6e78,#6fd3dc)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px max(20px,env(safe-area-inset-left,0px)) 64px}
+nav{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+nav a{color:var(--link);text-decoration:none;font-weight:600}
+nav a[aria-current]{color:var(--ink)}
+a{color:var(--link)}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);line-height:1.12;letter-spacing:-.01em;margin:8px 0 12px}
+h2{margin-top:32px}h3{margin:22px 0 4px}
+p,li{max-width:65ch}
+.lead{font-size:1.15rem}
+.mute{color:var(--mute);font-size:.95rem}
+.icon{border-radius:20px}
