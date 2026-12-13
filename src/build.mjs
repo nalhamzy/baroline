@@ -235,6 +235,8 @@ async function main() {
     .map((l) => `<url><loc>${url(l)}</loc><lastmod>${today}</lastmod></url>`)
     .join('\n')}\n</urlset>\n`;
   await writeFile(join(DIST, 'sitemap.xml'), sitemap);
+  // Google Search Console ownership file (verified 2026-12-13). Never remove it.
+  await writeFile(join(DIST, 'google11eb2464de7a4bd0.html'), 'google-site-verification: google11eb2464de7a4bd0.html');
   await writeFile(join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 
   console.log(`built ${cities.length} city pages (${ok} with fresh data${failed.length ? `, failed: ${failed.join(',')}` : ''}), ${pages.length} other pages in ${Math.round((Date.now() - t0) / 1000)} s`);
