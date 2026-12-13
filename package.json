@@ -1,0 +1,12 @@
+{
+  "name": "baroline-website",
+  "private": true,
+  "type": "module",
+  "description": "Baroline website: live barometric pressure pages per city, guides, privacy and support.",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "build:offline": "node src/build.mjs --offline",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": { "node": ">=20" }
+}
