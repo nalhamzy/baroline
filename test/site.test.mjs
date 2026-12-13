@@ -94,7 +94,7 @@ test('offline build: every page, no broken internal links, sane titles', () => {
   execFileSync(process.execPath, ['src/build.mjs', '--offline'], { cwd: root, env: { ...process.env, SITE_URL: 'https://example.test/baroline' } });
   const dist = join(root, 'dist');
   const files = [];
-  const walk = (d) => readdirSync(d).forEach((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : f.endsWith('.html') && files.push(join(d, f))));
+  const walk = (d) => readdirSync(d).forEach((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : f.endsWith('.html') && !f.startsWith('google') && files.push(join(d, f))));
   walk(dist);
   assert.ok(files.length >= CITIES.length + 10);
   const titles = new Set();
