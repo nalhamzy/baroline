@@ -9,6 +9,7 @@ import { CITIES, nearby } from '../src/cities.mjs';
 import { liveHtml } from '../src/view.mjs';
 import { chartSvg } from '../src/chart.mjs';
 import { biggestFall, weekStats } from '../src/insights.mjs';
+import { GA_SNIPPET } from '../src/analytics.mjs';
 
 const T0 = Date.UTC(2026, 11, 3) / 1000;
 const line = (vals) => vals.map((v, i) => [T0 + i * HOUR, v]);
@@ -90,17 +91,27 @@ test('cities: unique slugs, real time zones, nearby is close', () => {
   assert.ok(nearby(denver, 3).every((c) => c.region === 'CO' || c.region === 'WY'));
 });
 
-test('offline build: every page, no broken internal links, sane titles', () => {
+test('offline build: every page, no broken internal links, sane titles, GA tag and tagged store buttons', () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-  execFileSync(process.execPath, ['src/build.mjs', '--offline'], { cwd: root, env: { ...process.env, SITE_URL: 'https://example.test/baroline' } });
+  execFileSync(process.execPath, ['src/build.mjs', '--offline'], { cwd: root, env: { ...process.env, SITE_URL: 'https://example.test/baroline', APP_STORE_URL: 'https://apps.apple.com/app/id6843331627', PLAY_URL: 'https://play.google.com/store/apps/details?id=com.idealai.baroline' } });
   const dist = join(root, 'dist');
   const files = [];
   const walk = (d) => readdirSync(d).forEach((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : f.endsWith('.html') && !f.startsWith('google') && files.push(join(d, f))));
   walk(dist);
   assert.ok(files.length >= CITIES.length + 10);
   const titles = new Set();
+  let storeButtons = 0;
   for (const f of files) {
     const html = readFileSync(f, 'utf8');
+    // The studio GA4 tag, exactly once, inside <head>.
+    assert.equal(html.split('googletagmanager.com/gtag/js?id=G-LGG5NC67BR').length - 1, 1, `GA tag count in ${f}`);
+    assert.ok(html.slice(0, html.indexOf('</head>')).includes(GA_SNIPPET), `GA snippet not in <head> of ${f}`);
+    // Every store button sends store_click and carries campaign tags.
+    for (const [a] of html.matchAll(/<a [^>]*(?:apps\.apple\.com|play\.google\.com)[^>]*>/g)) {
+      storeButtons++;
+      assert.match(a, /onclick="window\.gtag&amp;&amp;gtag\('event','store_click',\{store:'(ios|android)',placement:'[a-z_]+'\}\)"/, `store button without store_click in ${f}: ${a}`);
+      assert.ok(/ct=[a-z_]+&amp;mt=8/.test(a) || /referrer=utm_source%3Dbaroline-web%26utm_medium%3Dsite%26utm_campaign%3D[a-z_]+/.test(a), `store link without campaign tags in ${f}: ${a}`);
+    }
     const title = html.match(/<title>([^<]*)<\/title>/)?.[1];
     assert.ok(title, `no title in ${f}`);
     assert.ok(!titles.has(title) || f.endsWith('404.html'), `duplicate title ${title}`);
@@ -111,6 +122,11 @@ test('offline build: every page, no broken internal links, sane titles', () => {
       assert.ok(existsSync(target), `${f} links to missing /${path}`);
     }
   }
+  assert.ok(storeButtons >= 2 * CITIES.length, `only ${storeButtons} store buttons`);
+  const privacy = readFileSync(join(dist, 'privacy.html'), 'utf8');
+  assert.match(privacy, /We use Google Analytics to count visits/);
+  assert.match(privacy, /tools\.google\.com\/dlpage\/gaoptout/);
+  assert.doesNotMatch(privacy, /website has no cookies|no analytics, in the app and on this website/);
   const sitemap = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
   const locs = [...sitemap.matchAll(/<loc>https:\/\/example\.test\/baroline\/([^<]*)<\/loc>/g)].map((m) => m[1]);
   assert.ok(locs.length >= CITIES.length + 60, `sitemap has ${locs.length}`);

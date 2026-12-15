@@ -9,7 +9,7 @@ Served at https://nalhamzy.github.io/baroline/ (the store listings link to `priv
 - Each run keeps the forecasts it fetched in `.history/<city>.json` (8 days, restored by `actions/cache` in the workflow). The part that is now in the past becomes the "past 24 hours" on the chart and the "since this time yesterday" line. It needs about a day of runs before it shows; until then pages show the forecast only. If the cache is lost, it rebuilds itself within a day.
 - State, province and country hub pages (`/barometric-pressure/state/<state>/`, `/country/<country>/`) and the drops map (`/barometric-pressure/map/`) are built from the same run's numbers and are as fresh as the last run (every 3 hours).
 - The pressure maths mirrors the app (`lib/domain/series.dart`, `lib/domain/swings.dart`); the tests use the app's own swing cases.
-- No cookies, ads or analytics. The unit choice is kept in the visitor's localStorage.
+- Google Analytics 4 (studio tag G-LGG5NC67BR, `src/analytics.mjs`) is in the `<head>` of every page via `page()` in `src/layout.mjs`; the tests fail if a page lacks exactly one tag. Store buttons send the studio's `store_click` event (store, placement) and carry campaign tags (App Store `ct`, Play `referrer` utm_*). The privacy page says so. No ads. The unit choice is kept in the visitor's localStorage. The app itself has no analytics.
 - Data: MET Norway, CC BY 4.0, credited in every footer.
 
 ## Commands

@@ -61,7 +61,7 @@ export function homePage() {
 <p><a href="${href('guides/normal-barometric-pressure/')}">What is normal barometric pressure?</a> · <a href="${href('guides/pressure-converter/')}">inHg to hPa converter</a> · <a href="${href('guides/barometric-pressure-headache/')}">Pressure changes and headaches</a></p>
 </section>
 <section><h2>All cities</h2>${cityList()}</section>
-${appCta()}`;
+${appCta('default', 'home')}`;
   const jsonld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Baroline', url: url('') }];
   return { path: '', html: page({ path: '', title, description, body, jsonld, scripts: script() }) };
 }
@@ -73,7 +73,7 @@ export function citiesPage() {
   const description = `Live barometric pressure for ${CITIES.length} cities in the US, Canada, the UK, Australia and beyond, with rising or falling trend and a 48-hour forecast.`;
   const body = `${crumbsHtml(crumbs)}<h1>Barometric pressure by city</h1>
 <p class="lead">Pick a city for its live pressure, the trend, a 48-hour chart and the next rise or fall. Or <a href="${href('')}">use your location</a>.</p>
-${cityList()}${appCta()}`;
+${cityList()}${appCta('default', 'cities')}`;
   return { path, html: page({ path, title, description, body, jsonld: [breadcrumbs(crumbs)], current: path, scripts: script() }) };
 }
 
@@ -81,7 +81,7 @@ export function guidesIndex() {
   const path = 'guides/';
   const crumbs = [['Home', ''], ['Guides', path]];
   const body = `${crumbsHtml(crumbs)}<h1>Barometric pressure guides</h1>
-<ul class="guide-list">${GUIDES.map((g) => `<li><a href="${href(g.path)}">${esc(g.h1)}</a><p>${esc(g.description)}</p></li>`).join('')}</ul>${appCta('guide')}`;
+<ul class="guide-list">${GUIDES.map((g) => `<li><a href="${href(g.path)}">${esc(g.h1)}</a><p>${esc(g.description)}</p></li>`).join('')}</ul>${appCta('guide', 'guides')}`;
   return {
     path,
     html: page({ path, title: 'Barometric Pressure Guides – Normal Range, Units, Weather and Health', description: 'Plain answers about barometric pressure: the normal range, inHg to hPa, what rising and falling pressure mean, and what studies say about headaches and joint pain.', body, jsonld: [breadcrumbs(crumbs)], current: path }),
@@ -105,7 +105,7 @@ export function appPage() {
 <h2>No account, no ads, pay once</h2>
 <p>Your notes stay on your phone. The 48-hour forecast, its alerts and your notes come with the app. Baroline Plus, bought once, adds the forecast up to nine days, alerts for all of them, your pattern and export of your notes. No subscription.</p>
 <p class="mute">Baroline is not a medical device. It does not diagnose, treat or predict any condition.</p>
-${appCta()}`;
+${appCta('default', 'app_page')}`;
   const jsonld = [
     breadcrumbs(crumbs),
     { '@context': 'https://schema.org', '@type': 'MobileApplication', name: 'Baroline: Barometric Pressure', operatingSystem: 'iOS, Android', applicationCategory: 'WeatherApplication', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
@@ -118,13 +118,16 @@ ${appCta()}`;
 
 export function privacyPage() {
   const body = `<h1>Privacy policy</h1>
-<p class="mute">Updated 10 December 2026. Baroline is made by Ideal AI, Muscat, Oman. Contact: ${CONTACT}</p>
+<p class="mute">Updated 15 December 2026. Baroline is made by Ideal AI, Muscat, Oman. Contact: ${CONTACT}</p>
 <h2>In short</h2>
-<p>Baroline has no account, no ads and no analytics, in the app and on this website. Your notes stay on your phone. To get the forecast, the app or this website sends a position rounded to about 11 km (7 miles), and nothing else about you.</p>
+<p>The Baroline app has no account, no ads and no analytics. Your notes stay on your phone. To get the forecast, the app or this website sends a position rounded to about 11 km (7 miles), and nothing else about you. This website, unlike the app, uses Google Analytics to count visits; see "This website" below.</p>
 <h2>Your position</h2>
 <p>If you choose "Use my location", your phone or browser gives an approximate position. If you choose a city instead, that city is used. Either way the position is rounded to 0.1 degree, about 11 km, before it leaves your device. It is sent to our forecast service, which asks the Norwegian Meteorological Institute (MET Norway) for the forecast at that rounded position and returns it. Our service keeps recent forecasts in memory so that nearby people share one request. It does not write your position or your network address to a file or a database. Our hosting provider may keep short technical logs, such as network addresses and request times, under its own terms.</p>
 <h2>This website</h2>
-<p>The website has no cookies, no ads and no analytics. It remembers the unit you pick (inHg, hPa or mmHg) in your own browser only. It is hosted on GitHub Pages, which may keep technical logs such as network addresses under GitHub's own terms.</p>
+<p>The website has no ads and no account. It remembers the unit you pick (inHg, hPa or mmHg) in your own browser only. It is hosted on GitHub Pages, which may keep technical logs such as network addresses under GitHub's own terms.</p>
+<p>We use Google Analytics to count visits: which pages are viewed, the page you came from, the rough country and city, and the type of device and browser. It also counts taps on the App Store and Google Play buttons, by store and place on the page only. It does not receive your position or anything you note in the app. We don't sell data, ad features and Google signals are off, and we use the numbers only to see which pages help people.</p>
+<p>Google Analytics is run by Google, which receives your network address with each request. Outside the EU, the UK and Switzerland it sets its own cookies (named _ga), to tell a new visit from a returning one. In the EU, the UK and Switzerland it runs without analytics cookies. Google's use of this data is covered by <a href="https://policies.google.com/privacy" rel="noopener">Google's privacy policy</a> and <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">how Google uses information from sites that use its services</a>.</p>
+<p>To opt out, install the <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google Analytics opt-out browser add-on</a>, block cookies for this site in your browser settings, or use a content blocker. The website works the same either way.</p>
 <h2>Your notes</h2>
 <p>What you note in the app about how you feel, and the pressure beside it, is stored only on your phone. It is not sent to us or to anyone. You can delete one note, or all of them in Settings. Deleting the app deletes them too. If you export your notes, the file goes where you choose to send it.</p>
 <h2>Alerts</h2>
@@ -139,7 +142,7 @@ export function privacyPage() {
 <p>Forecasts are based on data from MET Norway, under the Creative Commons Attribution 4.0 licence.</p>
 <h2>Changes and contact</h2>
 <p>If this changes, we update this page and its date. Questions: ${CONTACT}</p>`;
-  return { path: 'privacy.html', html: page({ path: 'privacy.html', title: 'Privacy policy | Baroline', description: 'Baroline privacy policy: no account, no ads, no analytics; notes stay on your phone; only a rounded position is sent for the forecast.', body }) };
+  return { path: 'privacy.html', html: page({ path: 'privacy.html', title: 'Privacy policy | Baroline', description: 'Baroline privacy policy: the app has no account, ads or analytics and notes stay on your phone; the website counts visits with Google Analytics.', body }) };
 }
 
 export function supportPage() {

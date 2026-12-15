@@ -1,11 +1,31 @@
 // Page frame: head, header, footer, app call-to-action.
 import { SITE_URL, BASE, APP_STORE_URL, PLAY_URL, SITE_NAME } from './config.mjs';
 import { esc } from './view.mjs';
+import { GA_SNIPPET } from './analytics.mjs';
 
 export const url = (path) => SITE_URL + '/' + path.replace(/^\//, '');
 export const href = (path) => BASE + path.replace(/^\//, '');
 
-export function appCta(context = 'default') {
+// Store link with the studio's campaign tags: App Store ct=<placement>, Play referrer utm_* (same as Aurorama).
+export function storeUrl(store, placement) {
+  const raw = store === 'ios' ? APP_STORE_URL : PLAY_URL;
+  if (!raw) return '';
+  const u = new URL(raw);
+  if (store === 'ios') {
+    u.searchParams.set('ct', placement);
+    u.searchParams.set('mt', '8');
+  } else if (!u.searchParams.has('referrer')) {
+    u.searchParams.set('referrer', `utm_source=baroline-web&utm_medium=site&utm_campaign=${placement}`);
+  }
+  return u.toString();
+}
+
+// GA event on a store tap (studio convention, as on the Adhkar site); the link still opens if GA is blocked.
+const storeClick = (store, placement) => `onclick="window.gtag&amp;&amp;gtag('event','store_click',{store:'${store}',placement:'${placement}'})"`;
+const storeBtn = (store, label, placement) =>
+  `<a class="btn" href="${esc(storeUrl(store, placement))}" data-store="${store}" data-placement="${placement}" ${storeClick(store, placement)}>${label}</a>`;
+
+export function appCta(context = 'default', placement = context === 'default' ? 'cta' : context) {
   const lines = {
     default: 'Get an alert before the next rise or fall, and keep a private note of how you feel beside the pressure.',
     city: 'Get an alert 1 to 24 hours before the next change here, and keep a private note of how you feel beside the pressure.',
@@ -13,7 +33,7 @@ export function appCta(context = 'default') {
   };
   const buttons =
     APP_STORE_URL || PLAY_URL
-      ? `<div class="stores">${APP_STORE_URL ? `<a class="btn" href="${esc(APP_STORE_URL)}">App Store</a>` : ''}${PLAY_URL ? `<a class="btn" href="${esc(PLAY_URL)}">Google Play</a>` : ''}</div>`
+      ? `<div class="stores">${APP_STORE_URL ? storeBtn('ios', 'App Store', placement) : ''}${PLAY_URL ? storeBtn('android', 'Google Play', placement) : ''}</div>`
       : '<p class="soon">Coming soon to the App Store and Google Play.</p>';
   return `<aside class="cta">
   <img src="${href('assets/icon-128.png')}" width="64" height="64" alt="" loading="lazy">
@@ -35,7 +55,7 @@ export function page({ path, title, description, body, jsonld = [], scripts = ''
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)}</title>
+${GA_SNIPPET}<title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${esc(canonical)}">
 ${noindex ? '<meta name="robots" content="noindex">' : ''}

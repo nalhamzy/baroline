@@ -129,7 +129,7 @@ function regionPage(region, rows, now, cities) {
 <p class="lead">The pressure now in every ${esc(region.name)} city we cover, which way it is moving, and the next big change. Pick a city for its chart and hourly numbers.</p>
 ${sortedRows.length ? rowsTable(sortedRows, now, unitPick) : `<ul class="chips">${cities.map((c) => `<li><a href="${href(`barometric-pressure/${c.slug}/`)}">${esc(c.label)}</a></li>`).join('')}</ul>`}
 <p><a href="${href('barometric-pressure/map/')}">Where pressure is dropping today</a> · <a href="${href('barometric-pressure/')}">All cities</a></p>
-${appCta()}`;
+${appCta('default', 'hub')}`;
   return { path: region.path, html: page({ path: region.path, title, description, body, jsonld: [breadcrumbs(crumbs)], current: 'barometric-pressure/' }) };
 }
 
@@ -161,7 +161,7 @@ ${mapSvg(rows)}
 <p>How big is a big fall? See <a href="${href('guides/pressure-drop-before-storm/')}">how much pressure drops before a storm</a>, and <a href="${href('guides/what-pressure-causes-migraines/')}">what studies found about pressure and migraines</a>.</p>
 <h2>Biggest falls in the next 24 hours</h2>${rowsTable(falls, now, unitPick)}
 <h2>Biggest rises in the next 24 hours</h2>${rowsTable(rises, now, unitPick)}
-${appCta()}`;
+${appCta('default', 'map')}`;
   return {
     path,
     html: page({ path, title: 'Barometric Pressure Map Today: Where Pressure Is Dropping (USA)', description: 'Barometric pressure map for today: US cities coloured by the change over the next 24 hours, plus the biggest pressure drops and rises, updated every few hours.', body, jsonld: [breadcrumbs(crumbs)], current: 'barometric-pressure/' }),
