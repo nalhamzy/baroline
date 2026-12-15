@@ -8,6 +8,7 @@ import { at, change, swings, summary, fmt, trendWord, mergeHistory, stationHpa, 
 import { CITIES, nearby } from '../src/cities.mjs';
 import { liveHtml } from '../src/view.mjs';
 import { chartSvg } from '../src/chart.mjs';
+import { biggestFall, weekStats } from '../src/insights.mjs';
 
 const T0 = Date.UTC(2026, 11, 3) / 1000;
 const line = (vals) => vals.map((v, i) => [T0 + i * HOUR, v]);
@@ -134,4 +135,21 @@ test('history: newer values win, old ones are trimmed, and since-yesterday appea
 
 test('station pressure in Denver is near 24.6 inHg when sea level is 29.92', () => {
   assert.equal(fmt(stationHpa(1013.25, 1609), 'inHg'), '24.64');
+});
+
+test('guide numbers: biggest 24-hour fall and the week stats', () => {
+  const s = line([...rep(30, () => 1015), ...rep(12, (i) => 1014 - i), ...rep(60, () => 1003)]);
+  const f = biggestFall(s, h(0), h(101), 24);
+  assert.equal(f.delta, -12);
+  assert.equal(biggestFall(line(rep(60, (i) => 1000 + i)), h(0), h(59), 24), null);
+  const cities = [{ slug: 'a', label: 'A', tz: 'UTC' }, { slug: 'b', label: 'B', tz: 'UTC' }];
+  const flat = line(rep(102, () => 1010));
+  const st = weekStats(new Map([['a', s], ['b', flat]]), cities, h(36), { back: 36, ahead: 48 });
+  assert.equal(st.n, 2);
+  assert.equal(st.falls.length, 1);
+  assert.equal(st.falls[0].c.slug, 'a');
+  assert.equal(st.big6, 1);
+  assert.equal(st.big9, 1);
+  assert.equal(st.example.c.slug, 'a');
+  assert.ok(st.lowBand.length === 0 && st.fall5.length === 1);
 });

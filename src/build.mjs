@@ -11,6 +11,7 @@ import { liveHtml, esc, when } from './view.mjs';
 import { page, href, url, appCta, breadcrumbs, crumbsHtml } from './layout.mjs';
 import { HOUR, sorted, mergeHistory, summary, fmt, UNITS } from './pressure.mjs';
 import { GUIDES } from './guides.mjs';
+import { weekStats } from './insights.mjs';
 import { homePage, citiesPage, appPage, guidesIndex, privacyPage, supportPage, notFoundPage, regionOf } from './pages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -77,7 +78,7 @@ ${live}
 ${keep ? `<script type="application/json" id="snap">${JSON.stringify(keep)}</script>` : ''}
 <section class="explain">
 <h2>Is the pressure high or low in ${esc(c.name)}?</h2>
-<p>The average at sea level is 1013.25 hPa (29.92 inHg, 101.3 kPa). Most days fall between about 1000 and 1030 hPa (29.53 to 30.42 inHg). Above about 1022 hPa (30.18 inHg) is high and usually means settled weather; below 1009 hPa (29.80 inHg) is low, with cloud, wind and rain more likely. The change matters more than the number: a fall of 6 hPa (0.18 inHg) or more in 12 hours is a big one. <a href="${href('guides/normal-barometric-pressure/')}">Normal barometric pressure</a> · <a href="${href('guides/how-much-pressure-change/')}">How big is a big change?</a></p>
+<p>The average at sea level is 1013.25 hPa (29.92 inHg, 101.3 kPa). Most days fall between about 1000 and 1030 hPa (29.53 to 30.42 inHg). Above about 1022 hPa (30.18 inHg) is high and usually means settled weather; below 1009 hPa (29.80 inHg) is low, with cloud, wind and rain more likely. The change matters more than the number: a fall of 6 hPa (0.18 inHg) or more in 12 hours is a big one. <a href="${href('guides/normal-barometric-pressure/')}">Normal barometric pressure</a> · <a href="${href('guides/how-much-pressure-change/')}">How big is a big change?</a> · <a href="${href('guides/pressure-drop-before-storm/')}">Pressure drop before a storm</a></p>
 <h2>Why a barometer in ${esc(c.name)} may read differently</h2>
 <p>These are sea-level values, the figure weather reports use so that places at different heights can be compared. ${c.country === 'US' ? 'In the US it is usually given in inches of mercury (inHg); forecasters also use hectopascals (hPa), which equal millibars (mb).' : c.country === 'Canada' ? 'Canadian forecasts give it in kilopascals (kPa); 1 kPa is 10 hPa (millibars).' : 'Here it is usually given in hectopascals (hPa), the same as millibars (mb).'} ${ft ? `${esc(c.name)} sits about ${ft.toLocaleString('en-US')} ft (${c.elevation.toLocaleString('en-US')} m) up, so a barometer or phone sensor here reads well below these numbers unless it is set to sea level.` : 'A barometer at home reads a little lower than this unless it is set to sea level.'} <a href="${href('guides/barometric-pressure-altitude/')}">Sea-level vs station pressure</a></p>
 </section>
@@ -157,6 +158,7 @@ function mapPage(rows, now) {
   const body = `${crumbsHtml(crumbs)}<h1>Where barometric pressure is dropping today</h1>
 <p class="lead">US cities coloured by how much the pressure will change over the next 24 hours, and the biggest falls and rises anywhere we cover. Big falls often come before storms; many people also watch them for headaches or joint pain.</p>
 ${mapSvg(rows)}
+<p>How big is a big fall? See <a href="${href('guides/pressure-drop-before-storm/')}">how much pressure drops before a storm</a>, and <a href="${href('guides/what-pressure-causes-migraines/')}">what studies found about pressure and migraines</a>.</p>
 <h2>Biggest falls in the next 24 hours</h2>${rowsTable(falls, now, unitPick)}
 <h2>Biggest rises in the next 24 hours</h2>${rowsTable(rises, now, unitPick)}
 ${appCta()}`;
@@ -186,6 +188,7 @@ async function main() {
   const cities = ONLY.length ? CITIES.filter((c) => ONLY.includes(c.slug)) : CITIES;
   const now = Math.floor(Date.now() / 1000);
   const rows = [];
+  const series = new Map(); // slug -> kept history + fresh forecast, for the guide pages' numbers
   let ok = 0;
   const failed = [];
   for (const [i, c] of cities.entries()) {
@@ -195,6 +198,8 @@ async function main() {
       const old = await readHistory(c.slug);
       const hist = mergeHistory(old, fresh ?? [], now - 8 * 24 * HOUR).filter((p) => p[0] <= now + 24 * HOUR);
       if (hist.length) await writeFile(join(HISTORY, `${c.slug}.json`), JSON.stringify(hist));
+      const full = mergeHistory(old, fresh ?? [], now - 8 * 24 * HOUR);
+      if (full.length) series.set(c.slug, full);
       if (fresh) {
         ok++;
         points = mergeHistory(old.filter((p) => p[0] < fresh[0][0]), fresh, now - 26 * HOUR);
@@ -218,10 +223,11 @@ async function main() {
   for (const row of rows) regions.get(regionOf(row.c).path).rows.push(row);
   const regionPages = [...regions.values()].map(({ region, rows: rs }) => regionPage(region, rs, now, CITIES.filter((c) => regionOf(c).path === region.path)));
 
+  const stats = weekStats(series, cities, now);
   const pages = [
     homePage(), citiesPage(), appPage(), guidesIndex(), privacyPage(), supportPage(), mapPage(rows, now),
     ...regionPages,
-    ...GUIDES.map((g) => g.render()),
+    ...GUIDES.map((g) => g.render({ stats })),
   ];
   for (const p of pages) await out(p.path, p.html);
   await out('404.html', notFoundPage().html);

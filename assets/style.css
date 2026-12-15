@@ -129,3 +129,5 @@ footer a{color:var(--mute)}
 .legend .k.m-fall2{background:var(--fall)}.legend .k.m-fall{background:var(--fall);opacity:.55}.legend .k.m-steady{background:var(--mute);opacity:.5}.legend .k.m-rise{background:var(--rise);opacity:.55}.legend .k.m-rise2{background:var(--rise)}
 table.board{display:block;overflow-x:auto;white-space:nowrap}
 .group h3 a{color:var(--ink);text-decoration:none}
+table.log td{height:2.2em}
+@media print{header.top,footer,.cta,.crumbs,.near,.no-print{display:none}.guide table{display:table}}
