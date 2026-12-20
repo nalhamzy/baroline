@@ -12,7 +12,7 @@ import { page, href, url, appCta, breadcrumbs, crumbsHtml } from './layout.mjs';
 import { HOUR, sorted, mergeHistory, summary, fmt, UNITS } from './pressure.mjs';
 import { GUIDES } from './guides.mjs';
 import { weekStats } from './insights.mjs';
-import { homePage, citiesPage, appPage, guidesIndex, privacyPage, supportPage, notFoundPage, regionOf } from './pages.mjs';
+import { homePage, FEATURED, citiesPage, appPage, guidesIndex, privacyPage, supportPage, notFoundPage, regionOf } from './pages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -106,15 +106,28 @@ function rowOf(c, points, now) {
   return { c, s };
 }
 
-function rowsTable(rows, now, unitPick) {
+function rowsTable(rows, now, unitPick, note = true) {
   const tr = rows.map(({ c, s }) => {
     const u = unitPick(c);
     const sw = s.upcoming[0];
     const next = sw ? `${sw.delta < 0 ? '↓ Fall' : '↑ Rise'} ${fmt(Math.abs(sw.delta), u)} ${UNITS[u].label} from ${esc(when(Math.max(sw.start, s.now), c.tz))}` : 'Steady';
     return `<tr><td><a href="${href(`barometric-pressure/${c.slug}/`)}">${esc(c.label)}</a></td><td class="num">${fmt(s.value, u)} ${UNITS[u].label}</td><td class="${s.trend}">${s.trend}</td><td class="num">${s.next24 == null ? '' : `${fmt(s.next24, u, true)} ${UNITS[u].label}`}</td><td>${next}</td></tr>`;
   });
-  return `<table class="board"><thead><tr><th>City</th><th>Now</th><th>Trend</th><th>Next 24 h</th><th>Next big change</th></tr></thead><tbody>${tr.join('')}</tbody></table>
-<p class="mute small">Sea-level pressure, as of ${new Date(now * 1000).toISOString().slice(0, 16).replace('T', ' ')} UTC. Trend is the last 3 hours. City pages update live.</p>`;
+  return `<table class="board"><thead><tr><th>City</th><th>Now</th><th>Trend</th><th>Next 24 h</th><th>Next big change</th></tr></thead><tbody>${tr.join('')}</tbody></table>${note ? `
+<p class="mute small">Sea-level pressure, as of ${new Date(now * 1000).toISOString().slice(0, 16).replace('T', ' ')} UTC. Trend is the last 3 hours. City pages update live.</p>` : ''}`;
+}
+
+/** The home page's numbers: how many cities are falling or rising, the big cities, and the biggest falls ahead. */
+function homeNow(rows, now) {
+  const big = FEATURED.map((slug) => rows.find((r) => r.c.slug === slug)).filter(Boolean);
+  if (!big.length) return null;
+  const n = (t) => rows.filter((r) => r.s.trend === t).length;
+  const falls = rows.filter((r) => r.s.next24 != null && r.s.next24 < 0).sort((a, b) => a.s.next24 - b.s.next24).slice(0, 5);
+  return {
+    counts: `Of the ${rows.length} cities we track, pressure is falling in ${n('falling')}, rising in ${n('rising')} and steady in ${n('steady')}. Pick a city for its live number and 48-hour chart.`,
+    featured: rowsTable(big, now, shownUnit),
+    falls: falls.length ? rowsTable(falls, now, shownUnit, false) : '',
+  };
 }
 
 function regionPage(region, rows, now, cities) {
@@ -225,7 +238,7 @@ async function main() {
 
   const stats = weekStats(series, cities, now);
   const pages = [
-    homePage(), citiesPage(), appPage(), guidesIndex(), privacyPage(), supportPage(), mapPage(rows, now),
+    homePage(homeNow(rows, now)), citiesPage(), appPage(), guidesIndex(), privacyPage(), supportPage(), mapPage(rows, now),
     ...regionPages,
     ...GUIDES.map((g) => g.render({ stats })),
   ];

@@ -5,7 +5,7 @@ import { esc } from './view.mjs';
 import { page, href, url, appCta, breadcrumbs, crumbsHtml } from './layout.mjs';
 import { GUIDES } from './guides.mjs';
 
-const FEATURED = ['new-york-ny', 'los-angeles-ca', 'chicago-il', 'houston-tx', 'phoenix-az', 'denver-co', 'seattle-wa', 'atlanta-ga', 'dallas-tx', 'boston-ma', 'miami-fl', 'london-uk', 'toronto-canada', 'sydney-australia'];
+export const FEATURED = ['new-york-ny', 'los-angeles-ca', 'chicago-il', 'houston-tx', 'phoenix-az', 'denver-co', 'seattle-wa', 'atlanta-ga', 'dallas-tx', 'boston-ma', 'miami-fl', 'london-uk', 'toronto-canada', 'sydney-australia'];
 const COUNTRY_NAMES = { UK: 'United Kingdom', UAE: 'United Arab Emirates' };
 
 /** The state (US) or country page a city belongs to. */
@@ -41,7 +41,8 @@ function cityList() {
 
 const script = () => `<script type="module" src="${href('assets/js/site.js')}"></script>`;
 
-export function homePage() {
+/** now: the build's numbers as HTML ({ counts, featured, falls }), or null when a build has none (offline). */
+export function homePage(now = null) {
   const featured = FEATURED.map((s) => CITIES.find((c) => c.slug === s)).filter(Boolean);
   const title = 'Barometric Pressure Today Near Me – Live, Rising or Falling | Baroline';
   const description = `Barometric pressure today where you are: the live reading in inHg, hPa (mb) or kPa, rising or falling, change since yesterday and the next big drop, for ${CITIES.length} cities.`;
@@ -52,13 +53,19 @@ export function homePage() {
 <p class="mute small">Your position is rounded to about 11 km before it is sent, and is not stored.</p>
 <div id="here" aria-live="polite"></div>
 </section>
-<p><a href="${href('barometric-pressure/map/')}">Where pressure is dropping today: the map</a></p>
-<section><h2>Popular cities</h2><ul class="chips">${featured.map((c) => `<li>${cityLink(c)}</li>`).join('')}</ul></section>
+${now ? `<section><h2>Barometric pressure now in big cities</h2>
+<p>${now.counts}</p>
+${now.featured}</section>
+${now.falls ? `<section><h2>Where pressure falls most in the next 24 hours</h2>
+${now.falls}
+<p><a href="${href('barometric-pressure/map/')}">All big falls and rises today, with the US map</a> · <a href="${href('guides/pressure-drop-before-storm/')}">How much it drops before a storm</a></p></section>` : ''}` : `<p><a href="${href('barometric-pressure/map/')}">Where pressure is dropping today: the map</a></p>
+<section><h2>Popular cities</h2><ul class="chips">${featured.map((c) => `<li>${cityLink(c)}</li>`).join('')}</ul></section>`}
 <section class="explain">
 <h2>What is barometric pressure?</h2>
 <p>Barometric pressure is the weight of the air above you. Weather reports give it adjusted to sea level, so places at different heights can be compared. The average is 1013.25 hPa, or 29.92 inches of mercury (inHg). Most days fall between about 1000 and 1030 hPa (29.53 to 30.42 inHg).</p>
 <p>What matters most is the change. Falling pressure often comes before cloud, wind and rain; a fast fall can mean a storm. Rising pressure usually brings clearing, drier weather. Many people also say they feel these changes in their head, joints or sinuses, and keep a log to see their own pattern.</p>
-<p><a href="${href('guides/normal-barometric-pressure/')}">What is normal barometric pressure?</a> · <a href="${href('guides/pressure-converter/')}">inHg to hPa converter</a> · <a href="${href('guides/barometric-pressure-headache/')}">Pressure changes and headaches</a></p>
+<h2>Guides</h2>
+<ul>${GUIDES.map((g) => `<li><a href="${href(g.path)}">${esc(g.h1)}</a></li>`).join('')}</ul>
 </section>
 <section><h2>All cities</h2>${cityList()}</section>
 ${appCta('default', 'home')}`;

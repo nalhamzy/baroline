@@ -5,6 +5,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { at, change, swings, summary, fmt, trendWord, mergeHistory, stationHpa, HOUR } from '../src/pressure.mjs';
+import { homePage } from '../src/pages.mjs';
 import { CITIES, nearby } from '../src/cities.mjs';
 import { liveHtml } from '../src/view.mjs';
 import { chartSvg } from '../src/chart.mjs';
@@ -168,4 +169,11 @@ test('guide numbers: biggest 24-hour fall and the week stats', () => {
   assert.equal(st.big9, 1);
   assert.equal(st.example.c.slug, 'a');
   assert.ok(st.lowBand.length === 0 && st.fall5.length === 1);
+});
+
+test('home page shows the build numbers when there are any, and the plain city list when there are none', () => {
+  const now = { counts: 'Of the 2 cities we track', featured: '<table class="board"></table>', falls: '' };
+  assert.match(homePage(now).html, /Barometric pressure now in big cities<\/h2>\s*<p>Of the 2 cities/);
+  assert.doesNotMatch(homePage(now).html, /Where pressure falls most|undefined|null/);
+  assert.match(homePage().html, /Popular cities/);
 });
