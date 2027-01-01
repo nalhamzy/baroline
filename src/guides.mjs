@@ -195,7 +195,7 @@ export const GUIDES = [
     related: [STORM, 'guides/high-vs-low-pressure/', MIGRAINE, 'guides/normal-barometric-pressure/'],
     short: 'How big is a big change?',
     h1: 'How much pressure change is a lot?',
-    title: 'Barometric Pressure Today vs Yesterday: How Big Is a Big Change?',
+    title: 'Barometric Pressure Today vs Yesterday: Is It a Big Change?',
     description: 'How much does barometric pressure change in a day, and when is a change big? Plain numbers in hPa and inHg, and the 4, 6 and 9 hPa in 12 hours rule.',
     faq: [
       ['How much does barometric pressure change in a day?', 'On a quiet day it moves by 1 to 3 hPa (0.03 to 0.09 inHg), much of it a small daily tide. When weather systems pass it can move 10 to 20 hPa (0.3 to 0.6 inHg) in a day.'],
@@ -221,8 +221,8 @@ export const GUIDES = [
     related: [MIGRAINE, CHART, STORM, 'guides/barometric-pressure-joint-pain/'],
     short: 'Pressure and headaches',
     h1: 'Barometric pressure and headaches: what the research says',
-    title: 'Barometric Pressure and Headaches: What Studies Found, How to Log',
-    description: 'Many people say pressure changes bring on headaches or migraine. What studies have found, why results are mixed, and how a simple log can show your own pattern.',
+    title: 'Barometric Pressure and Headaches: What Studies Found',
+    description: 'Many people say pressure changes bring on headaches or migraine. What studies have found, why results are mixed, and how a log can show your own pattern.',
     body: () => `<p class="lead">Many people say their headaches or migraines come when the weather turns, and a falling barometer is the most common suspect. Studies find a link for some people, not for everyone, and do not agree on how strong it is.</p>
 <h2>What studies have found</h2>
 <ul>
@@ -279,7 +279,7 @@ export const GUIDES = [
     path: 'guides/how-to-read-a-barometer/',
     short: 'How to read a barometer',
     h1: 'How to read a barometer',
-    title: 'How to Read a Barometer – Dial, Units and Setting It to Sea Level',
+    title: 'How to Read a Barometer: Dial, Units and Setting It',
     description: 'How to read an aneroid barometer or a phone barometer: the units, the set needle, the trend, and how to set it to your local sea-level pressure.',
     body: () => `<p class="lead">A barometer tells you two things: the pressure now, and, more useful, which way it is moving.</p>
 <h2>On a dial barometer</h2>
@@ -352,7 +352,7 @@ ${exampleChart(st)}
     short: 'What pressure causes migraines?',
     h1: 'What barometric pressure causes migraines?',
     title: 'What Barometric Pressure Causes Migraines? The Numbers',
-    description: 'What studies found about the pressure behind migraines: falls of 5 to 10 hPa (0.15 to 0.30 inHg), readings of 1003 to 1007 hPa, and why there is no single number.',
+    description: 'What studies found on the pressure behind migraines: falls of 5 to 10 hPa (0.15 to 0.30 inHg), readings of 1003 to 1007 hPa, and why no one number fits.',
     related: [HEADACHE, CHART, STORM, 'guides/pressure-converter/'],
     faq: [
       ['What barometric pressure causes migraines?', 'No single reading has been shown to cause migraines. In a 2015 Japanese study of 34 patients, attacks were most frequent at 1003 to 1007 hPa (29.62 to 29.74 inHg), 6 to 10 hPa below the standard 1013 hPa. A 2011 study of 28 patients found more migraine when pressure fell by more than 5 hPa (0.15 inHg) from one day to the next. A 2025 review of 14 studies called the evidence mixed.'],
@@ -402,7 +402,7 @@ ${now}
     short: 'Headache and pressure log',
     h1: 'Barometric pressure headache chart and log',
     title: 'Barometric Pressure Headache Chart: Printable Log',
-    description: 'A real barometric pressure chart and how to read it, a printable headache and pressure log, and a simple tally to see if pressure falls match your headaches.',
+    description: 'A real barometric pressure chart and how to read it, a printable headache and pressure log, and a simple tally to see if falls match your headaches.',
     related: [MIGRAINE, HEADACHE, 'guides/how-much-pressure-change/', 'guides/barometric-pressure-joint-pain/'],
     body: ({ stats: st } = {}) => {
       const blank = Array.from({ length: 14 }, () => '<tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>').join('');

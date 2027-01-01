@@ -44,8 +44,8 @@ const script = () => `<script type="module" src="${href('assets/js/site.js')}"><
 /** now: the build's numbers as HTML ({ counts, featured, falls }), or null when a build has none (offline). */
 export function homePage(now = null) {
   const featured = FEATURED.map((s) => CITIES.find((c) => c.slug === s)).filter(Boolean);
-  const title = 'Barometric Pressure Today Near Me – Live, Rising or Falling | Baroline';
-  const description = `Barometric pressure today where you are: the live reading in inHg, hPa (mb) or kPa, rising or falling, change since yesterday and the next big drop, for ${CITIES.length} cities.`;
+  const title = 'Barometric Pressure Today Near Me: Live, Rising or Falling';
+  const description = `Barometric pressure today where you are: the live reading in inHg or hPa (mb), rising or falling, change since yesterday and the next big drop. ${CITIES.length} cities.`;
   const body = `<section class="hero">
 <h1>Barometric pressure today</h1>
 <p class="lead">The air pressure where you are, whether it is rising or falling, and when the next big change comes. Live, for any place.</p>
@@ -76,7 +76,7 @@ ${appCta('default', 'home')}`;
 export function citiesPage() {
   const path = 'barometric-pressure/';
   const crumbs = [['Home', ''], ['Cities', path]];
-  const title = 'Barometric Pressure by City – Live Readings & 48-Hour Forecast';
+  const title = 'Barometric Pressure by City: Live Readings, 48-Hour Forecast';
   const description = `Live barometric pressure for ${CITIES.length} cities in the US, Canada, the UK, Australia and beyond, with rising or falling trend and a 48-hour forecast.`;
   const body = `${crumbsHtml(crumbs)}<h1>Barometric pressure by city</h1>
 <p class="lead">Pick a city for its live pressure, the trend, a 48-hour chart and the next rise or fall. Or <a href="${href('')}">use your location</a>.</p>
@@ -91,7 +91,7 @@ export function guidesIndex() {
 <ul class="guide-list">${GUIDES.map((g) => `<li><a href="${href(g.path)}">${esc(g.h1)}</a><p>${esc(g.description)}</p></li>`).join('')}</ul>${appCta('guide', 'guides')}`;
   return {
     path,
-    html: page({ path, title: 'Barometric Pressure Guides – Normal Range, Units, Weather and Health', description: 'Plain answers about barometric pressure: the normal range, inHg to hPa, what rising and falling pressure mean, and what studies say about headaches and joint pain.', body, jsonld: [breadcrumbs(crumbs)], current: path }),
+    html: page({ path, title: 'Barometric Pressure Guides: Normal Range, Units and Health', description: 'Plain answers about barometric pressure: normal range, inHg to hPa, what rising and falling mean, and what studies say about headaches and joint pain.', body, jsonld: [breadcrumbs(crumbs)], current: path }),
   };
 }
 
@@ -119,7 +119,7 @@ ${appCta('default', 'app_page')}`;
   ];
   return {
     path,
-    html: page({ path, title: 'Baroline – Barometer App with Pressure Alerts and a Headache Diary', description: 'Baroline shows barometric pressure where you are, the next rise or fall with day and time, alerts before it starts, and a private log of how you feel. No account, no ads.', body, jsonld, current: path }),
+    html: page({ path, title: 'Baroline: Barometer App, Pressure Alerts and Headache Log', description: 'Baroline shows barometric pressure where you are, the next rise or fall with day and time, alerts before it starts, and a private log. No account, no ads.', body, jsonld, current: path }),
   };
 }
 

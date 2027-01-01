@@ -51,7 +51,7 @@ const unitWords = (c) => (c.unit === 'inHg' ? 'inHg, hPa' : c.unit === 'kPa' ? '
 function cityTitle(c) {
   const what = c.air ? 'Air Pressure' : 'Barometric Pressure';
   const t = `${what} Today in ${c.label} (${unitWords(c)})`;
-  return t.length <= 62 ? t : `${what} Today in ${c.label}`;
+  return t.length <= 60 ? t : `${what} Today in ${c.label}`;
 }
 
 function cityPage(c, points, now) {
@@ -61,7 +61,8 @@ function cityPage(c, points, now) {
   const word = c.air ? 'air pressure' : 'barometric pressure';
   const Word = word[0].toUpperCase() + word.slice(1);
   const title = cityTitle(c);
-  const description = `${Word} in ${where} now, in ${unitWords(c).replace(' / ', ' and ')}: rising or falling, change since yesterday, a 48-hour chart and the next big drop.`;
+  const about = (place) => `${Word} in ${place} now, in ${unitWords(c).replace(' / ', ' and ')}: rising or falling, change since yesterday, a 48-hour chart and the next big drop.`;
+  const description = about(where).length <= 155 ? about(where) : about(c.label);
   const keep = points ? points.filter((p) => p[0] >= now - 25 * HOUR && p[0] <= now + 80 * HOUR) : null;
   const opts = { tz: c.tz, unit: shownUnit(c), size: SIZE_HPA, place: c.label, elevation: c.elevation };
   const live = keep && keep.length > 24 ? liveHtml(keep, now, opts) : '<p class="mute">Loading the forecast…</p>';
@@ -134,7 +135,8 @@ function regionPage(region, rows, now, cities) {
   const crumbs = [['Home', ''], ['Cities', 'barometric-pressure/'], [region.name, region.path]];
   const air = region.name === 'United Kingdom' || region.name === 'Ireland';
   const word = air ? 'Air Pressure' : 'Barometric Pressure';
-  const title = `${word} Today in ${region.name}: All Cities`;
+  const full = `${word} Today in ${region.name}: All Cities`;
+  const title = full.length <= 60 ? full : `${word} Today in ${region.name}`;
   const description = `${word} today across ${region.name}: the reading now in each city, rising or falling, the next 24 hours and the next big drop or rise.`;
   const unitPick = (c) => shownUnit(c);
   const sortedRows = rows.slice().sort((a, b) => a.c.name.localeCompare(b.c.name));
@@ -177,7 +179,7 @@ ${mapSvg(rows)}
 ${appCta('default', 'map')}`;
   return {
     path,
-    html: page({ path, title: 'Barometric Pressure Map Today: Where Pressure Is Dropping (USA)', description: 'Barometric pressure map for today: US cities coloured by the change over the next 24 hours, plus the biggest pressure drops and rises, updated every few hours.', body, jsonld: [breadcrumbs(crumbs)], current: 'barometric-pressure/' }),
+    html: page({ path, title: 'Barometric Pressure Map Today: Where Pressure Is Dropping', description: 'Barometric pressure map for today: US cities coloured by the change over the next 24 hours, plus the biggest drops and rises, updated every few hours.', body, jsonld: [breadcrumbs(crumbs)], current: 'barometric-pressure/' }),
   };
 }
 
